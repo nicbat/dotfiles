@@ -11,7 +11,7 @@ google-chrome
 herdr-bin
 logiops
 notion-app-electron
-notion-calendar-electron-fixed
+notion-calendar-electron-fixed | notion-calendar-electron
 openai-codex-bin
 sddm-silent-theme
 spicetify-cli
