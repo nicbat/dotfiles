@@ -38,18 +38,6 @@ if [[ -f "$CFG/packages-aur.txt" ]]; then
   done < "$CFG/packages-aur.txt"
 fi
 
-# noctalia-qs and noctalia-shell are NOT in the AUR, so they are built from
-# PKGBUILDs kept in this repo. Order matters: the shell depends on qs.
-for pkg in noctalia-qs noctalia-shell; do
-  if ! pacman -Qq "$pkg" >/dev/null 2>&1; then
-    say "Building $pkg"
-    tmp=$(mktemp -d)
-    cp "$CFG/pkgbuilds/$pkg/PKGBUILD" "$tmp/"
-    (cd "$tmp" && makepkg -si --noconfirm) || warn "$pkg build failed"
-    rm -rf "$tmp"
-  fi
-done
-
 # ── 3. Services ──────────────────────────────────────────────────────
 say "Enabling services"
 sudo systemctl enable --now power-profiles-daemon thermald bluetooth 2>/dev/null || warn "service enable failed"
