@@ -1,0 +1,38 @@
+{
+  "background": "{{colors.surface.dark.hex}}",
+  "foreground": "{{colors.on_surface.dark.hex}}",
+  "selection": "{{colors.surface_variant.dark.hex}}",
+  "cursor": "{{colors.on_surface.dark.hex}}",
+  "ansi": [
+    "{{colors.surface.dark.hex}}",
+    "{{colors.error.dark.hex}}",
+    "{{colors.primary.dark.hex}}",
+    "{{colors.secondary.dark.hex}}",
+    "{{colors.tertiary.dark.hex}}",
+    "{{colors.primary_fixed_dim.dark.hex}}",
+    "{{colors.secondary_fixed_dim.dark.hex}}",
+    "{{colors.on_surface.dark.hex}}",
+    "{{colors.outline.dark.hex}}",
+    "{{colors.error.dark.hex}}",
+    "{{colors.primary.dark.hex}}",
+    "{{colors.secondary.dark.hex}}",
+    "{{colors.tertiary.dark.hex}}",
+    "{{colors.primary_fixed_dim.dark.hex}}",
+    "{{colors.secondary_fixed_dim.dark.hex}}",
+    "{{colors.on_surface.dark.hex}}"
+  ],
+  "colors": {
+    "canvas": "{{colors.surface.dark.hex}}",
+    "chrome": "{{colors.surface.dark.hex}}",
+    "surface": "{{colors.surface.dark.hex}}",
+    "selected": "{{colors.surface.dark.hex}}",
+    "accent": "{{colors.primary.dark.hex}}",
+    "accent_foreground": "{{colors.on_primary.dark.hex}}",
+    "border": "{{colors.surface_variant.dark.hex}}",
+    "hover": "{{colors.surface_container_high.dark.hex}}",
+    "raised": "{{colors.surface.dark.hex}}",
+    "popover": "{{colors.surface.dark.hex}}",
+    "input": "{{colors.surface_variant.dark.hex}}",
+    "muted": "{{colors.on_surface_variant.dark.hex}}"
+  }
+}

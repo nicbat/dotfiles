@@ -105,6 +105,12 @@ output_path = "/home/nicbat/.codex/themes/noctalia.tmTheme"
 input_path = "/home/nicbat/.config/noctalia/templates/obsidian.css"
 output_path = "/home/nicbat/Documents/A New Vault/.obsidian/snippets/noctalia.css"
 
-[theme.templates.user.herdr-app]
-input_path = "/home/nicbat/.config/noctalia/templates/herdr-app.json"
-output_path = "/home/nicbat/.config/herdr-app/themes/noctalia.json"
+[theme.templates.user.herdr-app-dark]
+input_path = "/home/nicbat/.config/noctalia/templates/herdr-app-dark.json"
+output_path = "/home/nicbat/.config/herdr-app/themes/noctalia-dark.json"
+post_hook = "/home/nicbat/.config/noctalia/hooks/herdr-theme-sync.sh"
+
+[theme.templates.user.herdr-app-light]
+input_path = "/home/nicbat/.config/noctalia/templates/herdr-app-light.json"
+output_path = "/home/nicbat/.config/herdr-app/themes/noctalia-light.json"
+post_hook = "/home/nicbat/.config/noctalia/hooks/herdr-theme-sync.sh"

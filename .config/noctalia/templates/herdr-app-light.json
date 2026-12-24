@@ -1,0 +1,38 @@
+{
+  "background": "{{colors.surface.light.hex}}",
+  "foreground": "{{colors.on_surface.light.hex}}",
+  "selection": "{{colors.surface_variant.light.hex}}",
+  "cursor": "{{colors.on_surface.light.hex}}",
+  "ansi": [
+    "{{colors.surface.light.hex}}",
+    "{{colors.error.light.hex}}",
+    "{{colors.primary.light.hex}}",
+    "{{colors.secondary.light.hex}}",
+    "{{colors.tertiary.light.hex}}",
+    "{{colors.primary_fixed_dim.light.hex}}",
+    "{{colors.secondary_fixed_dim.light.hex}}",
+    "{{colors.on_surface.light.hex}}",
+    "{{colors.outline.light.hex}}",
+    "{{colors.error.light.hex}}",
+    "{{colors.primary.light.hex}}",
+    "{{colors.secondary.light.hex}}",
+    "{{colors.tertiary.light.hex}}",
+    "{{colors.primary_fixed_dim.light.hex}}",
+    "{{colors.secondary_fixed_dim.light.hex}}",
+    "{{colors.on_surface.light.hex}}"
+  ],
+  "colors": {
+    "canvas": "{{colors.surface.light.hex}}",
+    "chrome": "{{colors.surface.light.hex}}",
+    "surface": "{{colors.surface.light.hex}}",
+    "selected": "{{colors.surface.light.hex}}",
+    "accent": "{{colors.primary.light.hex}}",
+    "accent_foreground": "{{colors.on_primary.light.hex}}",
+    "border": "{{colors.surface_variant.light.hex}}",
+    "hover": "{{colors.surface_container_high.light.hex}}",
+    "raised": "{{colors.surface.light.hex}}",
+    "popover": "{{colors.surface.light.hex}}",
+    "input": "{{colors.surface_variant.light.hex}}",
+    "muted": "{{colors.on_surface_variant.light.hex}}"
+  }
+}
