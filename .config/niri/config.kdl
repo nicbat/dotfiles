@@ -7,23 +7,14 @@
 spawn-sh-at-startup "vicinae server"
 
 // Wallpaper is owned by Noctalia, which draws it on its own layer-shell
-// Background surface (namespace noctalia-background-*, Modules/Background/Background.qml).
+// surface (namespace noctalia-wallpaper; `niri msg layers` lists them all).
 // The old awww daemon painted a second wallpaper underneath that one, where
 // nothing could see it, and its retry loop briefly fought Noctalia at boot.
 // Rollback: spawn-at-startup "awww-daemon"
 //           spawn-sh-at-startup "until awww img ~/Pictures/Backgrounds/bright-tree.jpg; do sleep 0.2; done"
 
-// Idle management is now owned by Noctalia's IdleService (Settings > Idle),
-// which uses ext-idle-notify-v1 natively: lock at 5 min, screen off at 6 min,
-// with a 5s fade and automatic DPMS restore on any input. Letting one process
-// own both stages is what keeps the session-lock surface and the monitor
-// power-off from racing each other.
-//
-// swayidle is kept ONLY for before-sleep: Noctalia's `lockOnSuspend` covers
-// its own idle-triggered suspend, but it installs no logind PrepareForSleep
-// handler, so a lid close would otherwise suspend unlocked. -w holds the
-// systemd sleep inhibitor until the lock surface is actually up.
-spawn-sh-at-startup "swayidle -w before-sleep 'qs -c noctalia-shell ipc call lockScreen lock; sleep 1'"
+// Noctalia v5 manages idle locking and screen-off, and locks before sleep
+// using its native logind sleep inhibitor (including lid-close sleep).
 
 // Previous setup, kept for reference / quick rollback:
 // spawn-sh-at-startup "swayidle -w timeout 300 'swaylock -f -c 000000' timeout 360 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors' before-sleep 'swaylock -f -c 000000'"
@@ -396,6 +387,13 @@ animations {
 // Find more information on the wiki:
 // https://niri-wm.github.io/niri/Configuration:-Window-Rules
 
+// Keep the click-to-capture screenshot editor floating.
+window-rule {
+    match app-id=r#"^org\.satty\.windowcapture$"#
+    open-floating true
+    open-focused true
+}
+
 // Work around WezTerm's initial configure bug
 // by setting an empty default-column-width.
 window-rule {
@@ -457,16 +455,16 @@ window-rule {
 }
 
 // ── Noctalia integration ──────────────────────────────────────────────
-// Blurred wallpaper behind the overview. Requires Noctalia's
-// "Enable overview wallpaper" toggle = ON (Wallpaper settings tab).
+// Blurred wallpaper behind the overview. Requires [backdrop] enabled = true
+// in ~/.config/noctalia/config.toml.
 layer-rule {
-    match namespace="^noctalia-overview*"
+    match namespace="^noctalia-backdrop"
     place-within-backdrop true
 }
 
 // Keep blur compositing correct on Noctalia's own surfaces.
 layer-rule {
-    match namespace="^noctalia-(background|launcher-overlay|dock)-.*$"
+    match namespace="^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd)$"
     background-effect {
         xray false
     }
@@ -501,7 +499,7 @@ binds {
     // The instance is kept warm by app-com.mitchellh.ghostty.service, but this
     // still works if that service is down - it just starts the instance itself.
     Mod+T hotkey-overlay-title="Open a Terminal: ghostty" { spawn "ghostty" "--gtk-single-instance=true"; }
-    Super+Alt+L hotkey-overlay-title="Lock the Screen: Noctalia" { spawn-sh "qs -c noctalia-shell ipc call lockScreen lock"; }
+    Super+Alt+L hotkey-overlay-title="Lock the Screen: Noctalia" { spawn-sh "/usr/bin/noctalia msg session lock"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
@@ -742,7 +740,9 @@ binds {
 
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
+    Alt+Print repeat=false hotkey-overlay-title="Screenshot: click window + annotate" {
+        spawn "/home/nicbat/.config/niri/scripts/screenshot-window.sh";
+    }
 
     // Applications such as remote-desktop clients and software KVM switches may
     // request that niri stops processing the keyboard shortcuts defined here
@@ -757,7 +757,7 @@ binds {
     // niri's own exit confirmation is drawn by the compositor and can't be
     // themed. Noctalia's session menu can - it follows the Material You
     // palette like everything else - so Mod+Shift+E goes there instead.
-    Mod+Shift+E hotkey-overlay-title="Session Menu: Noctalia" { spawn-sh "qs -c noctalia-shell ipc call sessionMenu toggle"; }
+    Mod+Shift+E hotkey-overlay-title="Session Menu: Noctalia" { spawn-sh "/usr/bin/noctalia msg panel-toggle session"; }
 
     // Fallback for when Noctalia is dead: niri's unstyled confirmation dialog.
     Ctrl+Alt+Delete hotkey-overlay-title="Exit niri (fallback)" { quit; }
@@ -769,31 +769,45 @@ binds {
     // vicinae toggle (similar to raycast)
 	Mod+Space repeat=false { spawn "vicinae" "toggle"; }
 
-    Mod+Shift+S {
-        spawn-sh "grim -g \"$(slurp -d)\" - | wl-copy && notify-send 'Screenshot' 'Copied to clipboard'";
+    Mod+Shift+S repeat=false hotkey-overlay-title="Screenshot: click window or drag area + copy" {
+        spawn "/home/nicbat/.config/niri/scripts/screenshot-capture.sh" "--clipboard";
     }
 
-    Mod+Ctrl+Shift+S {
-        spawn-sh "grim -t ppm -g \"$(slurp -d)\" - | satty --filename -";
+    Mod+Ctrl+Shift+S repeat=false hotkey-overlay-title="Screenshot: click window or drag area + annotate" {
+        spawn "/home/nicbat/.config/niri/scripts/screenshot-smart-annotate.sh";
     }
 
 
     // lock the screen
-    Mod+Shift+P { spawn-sh "qs -c noctalia-shell ipc call lockScreen lock"; }
+    Mod+Shift+P { spawn-sh "/usr/bin/noctalia msg session lock"; }
 
     // Reload the niri config and fully restart the Noctalia shell.
     // (niri also auto-reloads the config on save; this is for an on-demand refresh.)
     // Noctalia has no reload IPC, so it gets killed and re-daemonized.
     Mod+Shift+W hotkey-overlay-title="Reload config + restart Noctalia" {
-        spawn-sh "niri msg action load-config-file; qs -c noctalia-shell kill; sleep 0.5; niri msg action spawn -- qs -c noctalia-shell";
+        spawn-sh "niri msg action load-config-file; /usr/bin/noctalia msg config-reload";
     }
 
     Mod+Shift+C { spawn "claude-desktop" "--toggle"; }
 }
 
 debug {
+    // Work around diagonal tearing in games on this Intel + NVIDIA laptop
+    // (Niri 26.04, NVIDIA 615.71.09; observed in Mini Motorways via Proton).
+    // Forcing VSync through DXVK alone did not fix it; enabling this option
+    // immediately removed the artifact in the running game on 2026-10-03.
+    // Wait for Niri's rendered frame to finish before queueing it for display.
+    // This points to a rendering/presentation synchronization problem, though
+    // we have not isolated the exact driver or compositor bug.
+    // The Steam-wide VSync override was then removed; a fresh Steam/game
+    // restart still needs to confirm that this option is sufficient alone.
+    // Keep this workaround while needed. After graphics-stack updates, test
+    // with it disabled: the extra wait may affect performance/frame latency.
+    // https://github.com/niri-wm/niri/wiki/Configuration:-Debug-Options#wait-for-frame-completion-before-queueing
+    // Temporarily disabled 2026-10-08 to test system-wide scrolling stalls.
+    // wait-for-frame-completion-before-queueing
 	honor-xdg-activation-with-invalid-serial
 	//wait-for-frame-completion-in-pipewire // shouldnt need this after niri v25.08
 }
 
-spawn-at-startup "qs" "-c" "noctalia-shell"
+spawn-at-startup "/usr/bin/noctalia"
