@@ -8,10 +8,11 @@ return {
       -- call base16's setup() directly (there is no `:colorscheme base16`).
       -- pcall guards the first run before Noctalia has generated matugen.lua.
       colorscheme = function()
-        local ok = pcall(function()
+        local ok, err = pcall(function()
           require("matugen").setup()
         end)
         if not ok then
+          vim.notify("Noctalia palette failed to load, using tokyonight:\n" .. tostring(err), vim.log.levels.WARN)
           vim.cmd.colorscheme("tokyonight")
         end
       end,
