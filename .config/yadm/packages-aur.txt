@@ -6,6 +6,7 @@ claude-code
 claude-desktop-extra
 dl-librescore
 google-chrome
+herdr-app-bin
 herdr-bin
 latchshot-bin
 linear-desktop-bin
