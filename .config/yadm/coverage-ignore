@@ -166,3 +166,18 @@
 
 # Installed dependencies.
 */node_modules/*
+
+# Codex rewrites this itself, and it lists local project names.
+.codex/config.toml
+
+# Installed and updated by Herdr.
+.claude/hooks/herdr-agent-state.sh
+.codex/hooks/herdr-agent-state.sh
+.local/bin/herdr-core
+
+# Old Noctalia v4 runtime, and a screenshot script niri no longer uses.
+.local/bin/noctalia-qs
+.config/niri/scripts/screenshot-region.sh
+
+# TODO: .claude/agents/vault-retrieval.md needs updating before it is saved.
+# Left out of the patterns on purpose, so pantry check keeps listing it.
