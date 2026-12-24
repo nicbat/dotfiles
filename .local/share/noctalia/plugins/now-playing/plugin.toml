@@ -1,0 +1,12 @@
+id = "nicbat/now-playing"
+name = "Now Playing"
+version = "1.0.0"
+plugin_api = 51
+author = "nicbat"
+tags = ["desktop", "media"]
+icon = "music"
+description = "A wide media card for the lock screen, made to line up with the login box."
+
+[[desktop_widget]]
+id = "card"
+entry = "card.luau"
