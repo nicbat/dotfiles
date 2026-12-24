@@ -82,7 +82,12 @@
 .config/fcitx/*
 .config/yay/*
 .config/todoist/*
-.config/systemd/*
+# systemd: links made by "systemctl enable", and timers larder and pantry install.
+# Hand-written units and drop-ins are not ignored.
+.config/systemd/user/*.wants/*
+.config/systemd/user/pipewire-session-manager.service
+.config/systemd/user/larder-*
+.config/systemd/user/pantry-*
 .config/*/.claude/*
 .config/fcitx5/conf/cached_layouts
 
