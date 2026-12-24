@@ -97,34 +97,6 @@ if [[ -f "$CFG/packages-aur.txt" ]]; then
   done < <(entries "$CFG/packages-aur.txt")
 fi
 
-# noctalia-qs and noctalia-shell are NOT in the AUR, so they are built from
-# PKGBUILDs kept in this repo. Order matters: the shell depends on qs.
-#
-# noctalia-qs conflicts with the repo's stock quickshell, and under --noconfirm
-# pacman answers "remove quickshell?" with its default N, so the install fails
-# after a full build. Remove it up front. -dd because nothing but noctalia
-# should depend on it, and noctalia-qs provides it straight back.
-if pacman -Qq quickshell >/dev/null 2>&1 && ! pacman -Qq noctalia-qs >/dev/null 2>&1; then
-  say "Removing stock quickshell (replaced by noctalia-qs)"
-  sudo pacman -Rdd --noconfirm quickshell || warn "could not remove quickshell"
-fi
-
-for pkg in noctalia-qs noctalia-shell; do
-  if ! pacman -Qq "$pkg" >/dev/null 2>&1; then
-    say "Building $pkg"
-    # Refresh sudo now: the AUR loop above can run long enough for the cached
-    # credential to expire, and makepkg's own sudo prompt for makedeps is easy
-    # to miss mid-build.
-    sudo -v
-    tmp=$(mktemp -d)
-    cp "$CFG/pkgbuilds/$pkg/PKGBUILD" "$tmp/"
-    (cd "$tmp" && makepkg -si --noconfirm) || warn "$pkg build failed"
-    rm -rf "$tmp"
-    # The shell can't install without qs; don't let it try pacman for it.
-    pacman -Qq "$pkg" >/dev/null 2>&1 || { warn "skipping the rest of noctalia"; break; }
-  fi
-done
-
 # ── 3. Services ──────────────────────────────────────────────────────
 say "Enabling services"
 sudo systemctl enable --now power-profiles-daemon thermald bluetooth 2>/dev/null || warn "service enable failed"

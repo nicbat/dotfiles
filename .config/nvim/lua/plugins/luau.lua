@@ -24,6 +24,16 @@ return {
     },
   },
 
+  -- Stop mason-lspconfig from also starting luau_lsp, which would run two servers per file.
+  {
+    "neovim/nvim-lspconfig",
+    opts = {
+      servers = {
+        luau_lsp = { enabled = false },
+      },
+    },
+  },
+
   -- Treesitter parser for Luau syntax highlighting/indentation.
   {
     "nvim-treesitter/nvim-treesitter",

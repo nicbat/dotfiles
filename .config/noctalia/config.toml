@@ -127,7 +127,7 @@ warning_threshold = 20
 
 [hooks]
 started = [ "/home/nicbat/.config/noctalia/hooks/sync-appearance.sh",]
-theme_mode_changed = [ "/home/nicbat/.config/noctalia/hooks/sync-appearance.sh",]
+theme_mode_changed = [ "/home/nicbat/.config/noctalia/hooks/sync-appearance.sh", "/home/nicbat/.config/noctalia/hooks/herdr-theme-sync.sh",]
 
 [shell.animation]
 enabled = true
@@ -177,15 +177,6 @@ action = "suspend"
 shortcut = "2"
 countdown_seconds = 10
 enabled = true
-
-[[shell.session.actions]]
-action = "command"
-shortcut = "3"
-countdown_seconds = 10
-enabled = true
-label = "Hibernate"
-glyph = "moon"
-command = "systemctl hibernate"
 
 [[shell.session.actions]]
 action = "reboot"

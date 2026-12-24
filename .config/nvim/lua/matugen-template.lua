@@ -20,13 +20,17 @@ function M.setup()
   }
 end
 
-local signal = vim.uv.new_signal()
-signal:start(
-  'sigusr1',
-  vim.schedule_wrap(function()
-    package.loaded['matugen'] = nil
-    require('matugen').setup()
-  end)
-)
+-- This file is re-run on every reload, so only register the handler once.
+-- Otherwise each theme change would double the number of handlers.
+if not _G.matugen_signal then
+  _G.matugen_signal = vim.uv.new_signal()
+  _G.matugen_signal:start(
+    'sigusr1',
+    vim.schedule_wrap(function()
+      package.loaded['matugen'] = nil
+      require('matugen').setup()
+    end)
+  )
+end
 
 return M

@@ -8,6 +8,8 @@ function element() {
   const proxy = new Proxy(target, { get(obj, key) {
     if (key === "child") return child => { obj.items.push(child); return proxy; };
     if (key === "children") return children => { obj.items.push(...children); return proxy; };
+    // A Popover's trigger and open content stand in for children.
+    if (key === "trigger" || key === "content") return child => { obj.items.push(child); return proxy; };
     if (key === "when") return (condition, fn) => condition ? fn(proxy) : proxy;
     if (key in obj) return obj[key];
     return (...args) => { obj.methods[key] = args; return proxy; };
@@ -26,6 +28,7 @@ const modules = {
     export const InputState = { new: globalThis.todoViewTest.input };
     export const Input = { new: globalThis.todoViewTest.element };
     export const Checkbox = { new: globalThis.todoViewTest.element };
+    export const Popover = { new: id => globalThis.todoViewTest.element().id(id) };
     export const Scrollbar = { vertical: globalThis.todoViewTest.element };`,
   "herdr": `const fixture = globalThis.todoViewTest;
     export const theme = () => fixture.palette ?? new Proxy({}, { get: () => "#556677" });
@@ -33,13 +36,15 @@ const modules = {
     export const shared = key => fixture.shared[key];
     export const setShared = (key, value) => { fixture.shared[key] = value; };
     export const home = () => "/Users/me";
+    export const run = (name, args) => { fixture.ran = [name, args]; };
     export const readTextFile = async path => fixture.files.get(path) ?? null;
     export const writeTextFile = async (path, text, expected) => {
       fixture.beforeWrite?.(path); fixture.beforeWrite = null;
       if ((fixture.files.get(path) ?? null) !== expected) throw new Error("The file changed since it was read.");
       fixture.files.set(path, text); fixture.writes++;
     };
-    export const watchFolder = () => new Promise(() => {});`
+    export const watchFolder = () => new Promise(() => {});
+    export const settings = () => ({ zoom: 1 });`
 };
 registerHooks({
   resolve(specifier, context, next) { return specifier in modules ?
@@ -47,8 +52,8 @@ registerHooks({
   load(url, context, next) { return url.startsWith("todo-test:") ?
     { format: "module", source: modules[url.slice(10)], shortCircuit: true } : next(url, context); }
 });
-const { default: Todo } = await import("./main.js");
-const cx = { notify() {}, stop_propagation() {}, focus_handle: () => ({}), timer: { after: () => ({ cancel() {} }) },
+const { default: Todo } = await import("./obsidian-view.js");
+const cx = { notify() {}, stop_propagation() {}, focus_handle: () => ({}), timer: { after: () => ({ cancel() {} }), every: () => ({ cancel() {} }) },
   spawn(body) { body(cx); }, sleep: () => new Promise(() => {}) };
 // A click or key handler's context: like Herdr's, it refuses once the handler has returned,
 // so work that awaits must move to cx.spawn.
@@ -103,6 +108,8 @@ async function start(fresh = true, note = NOTE) {
 const note = () => fixture.files.get(NOTE_PATH);
 async function add(view, text) { view.addInput.set_value(text); await view.addInput.handlers.submit({}, hx()); }
 const click = async (root, id) => lookup(root, id).methods.on_click[0](null, hx());
+// The source line is a Popover trigger: pressing it asks the popover to open.
+const openSource = async view => lookup(view.render(), "todo-source-picker").methods.on_open_change[0](true, hx());
 const check = async (view, title, done) => lookup(view.render(), `check-${rowId(view.render(), title)}`).items[0]
   .methods.on_change[0](done, hx());
 const today = (d = new Date()) =>
@@ -190,10 +197,10 @@ test("after a delete, other todos still complete, edit and the Undo prompt clear
   assert.equal(view.error, null);
 });
 
-test("a label filter keeps unlabeled items, hides other labels and is remembered", async () => {
+test("a label filter shows only that label's items and is remembered", async () => {
   const view = await start();
   await click(view.render(), "filter-0");
-  assert.deepEqual(shown(view.render()), ["test 1", "test 2", "test 5", "get tea"]);
+  assert.deepEqual(shown(view.render()), ["test 5", "get tea"]);
   assert.equal((await start(false)).source().filter, "In Office");
   await click(view.render(), "filter-all");
   assert.equal(shown(view.render()).length, 5);
@@ -219,23 +226,27 @@ test("an item changed elsewhere is reported, not guessed, and the note is left a
   assert.ok(shown(view.render()).includes("test 2 (edited on phone)"));
 });
 
-test("the source menu switches headings and notes; a missing note asks for another", async () => {
+test("the source menu switches headings; a note chosen in settings is followed, a missing one asks for another", async () => {
   const view = await start();
-  await click(view.render(), "todo-source");
-  assert.equal(view.pathInput.value(), "~/Documents/Obsidian Vault/Todo List.md");
+  await openSource(view);
+  assert.ok(lookup(view.render(), "todo-settings"));
+  await click(view.render(), "change-note");
+  assert.deepEqual(fixture.ran, ["mod.open", { name: "nic-settings" }]);
+  await openSource(view);
   await click(view.render(), "heading-1");
   assert.deepEqual(shown(view.render()), ["test 3", "test 4"]);
   assert.equal(fixture.shared["nic.sidebar.todo-count"], 2);
   assert.equal((await start(false)).heading(), "Home");
 
   fixture.files.set("/Users/me/Notes/Other.md", "# Errands\n- [ ] post\n");
-  view.pathInput.set_value("~/Notes/Missing.md");
-  await view.pathInput.handlers.submit({}, hx());
+  assert.equal(view.sync(hx()), undefined, "an unchanged note is left alone");
+  fixture.shared["nic.todo.source"] = { path: "/Users/me/Notes/Missing.md", heading: null, filter: null };
+  await view.sync(hx());
   assert.match(view.error, /Couldn't find \/Users\/me\/Notes\/Missing.md/);
   assert.ok(lookup(view.render(), "todo-settings"));
   assert.equal(lookup(view.render(), "add-todo"), undefined);
-  view.pathInput.set_value("~/Notes/Other.md");
-  await view.pathInput.handlers.submit({}, hx());
+  fixture.shared["nic.todo.source"] = { path: "/Users/me/Notes/Other.md", heading: null, filter: null };
+  await view.sync(hx());
   assert.equal(view.error, null);
   assert.deepEqual(shown(view.render()), ["post"]);
   assert.equal(note(), NOTE, "the previous note is untouched");
@@ -266,11 +277,11 @@ test("theme changes repaint open, archived and editing todos without touching th
   const view = await start();
   await check(view, "test 2", true);
   await click(view.render(), "archive-toggle");
-  await click(view.render(), "todo-source");
+  await openSource(view);
   await click(view.render(), `title-${rowId(view.render(), "test 5")}`);
   view.addInput.set_value("Keep this draft"); view.addInput.handlers.change({}, hx());
   const saved = [note(), [...storage]];
-  const roles = ["chrome", "surface", "hover", "selected", "input", "accent", "accent_foreground", "foreground", "muted", "dim", "blocked"];
+  const roles = ["chrome", "surface", "popover", "border", "hover", "selected", "input", "accent", "accent_foreground", "foreground", "muted", "dim", "blocked"];
   for (const [paper, ink] of [["#17191d", "#eeeeef"], ["#c0c0c0", "#000000"]]) {
     const palette = { ...Object.fromEntries(roles.map(role => [role, paper])), background: "#010203", foreground: ink, muted: ink };
     fixture.palette = palette;

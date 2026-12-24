@@ -4,6 +4,15 @@
       {
         "hooks": [
           {
+            "command": "bash '/home/nicbat/.codex/herdr-agent-state.sh' session",
+            "timeout": 10,
+            "type": "command"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
             "type": "command",
             "command": "python3 \"$HOME/.local/bin/herdr-native-status.py\"",
             "timeout": 2
@@ -40,6 +49,16 @@
             "type": "command",
             "command": "python3 \"$HOME/.local/bin/herdr-native-status.py\"",
             "timeout": 2
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/nicbat/.local/bin/droid-guard",
+            "timeout": 5
           }
         ]
       }

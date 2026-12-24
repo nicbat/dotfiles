@@ -1,0 +1,10 @@
+{
+  "name": "test-web-ui-skill",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Shared Playwright install + capture helper for the personal test-web-ui skill (drives any local web app, headless, screenshots/video).",
+  "type": "module",
+  "dependencies": {
+    "playwright": "1.60.0"
+  }
+}

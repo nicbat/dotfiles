@@ -1,0 +1,2 @@
+# Default Markdown lint rules for Neovim (see lua/plugins/languages.lua).
+MD013: false

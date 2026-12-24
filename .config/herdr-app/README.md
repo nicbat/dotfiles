@@ -44,7 +44,9 @@ staged and unstaged dotfile changes.
 - `mods/nic-auto-title`: tab titles from the active terminal's task.
 - `mods/nic-prs`: authored PRs, GitHub host selection, personal folders and retained history
   in the right-hand panel. Requires `gh` access to `github.rbx.com`.
-- `mods/nic-which-key`: F1 and Ctrl+B Space keybinding guide.
+- `mods/nic-which-key`: F1 keybinding guide, with shortcut labels read from
+  the live bindings. Personal app bindings use direct shortcuts; the former
+  Ctrl+B prefix sequences have been removed.
 - `~/.local/share/noctalia/plugins/herdr`: local App/TUI monitoring plugin,
   core fallback, animated status wheels, and tests.
 - `~/.config/noctalia/templates/herdr-app.json` and `themes.toml`: theme
@@ -107,7 +109,7 @@ duplicate agent counter at the bottom of this layout.
 The Todo section shows one `#` heading of a Markdown note, by default
 `~/Documents/Obsidian Vault/Todo List.md`, so Obsidian Sync carries it between
 devices. `##` subheadings under that heading are labels: they show as groups, and
-the All/label chips filter to unlabeled items plus one label. Click the
+the All/label chips show everything or only one label's items. Click the
 **Note · Heading** line to pick another `#` heading or another note path; the
 choice is per machine (`nic.todo.source` in Herdr's excluded `shared.json`).
 

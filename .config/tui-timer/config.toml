@@ -1,12 +1,12 @@
 [settings]
 stopwatch = false
 hundredths = true
-seconds = 1
-prep = 3
+seconds = 60
+prep = 5
 size = 0
 theme = 0
 bell = false
-confetti = true
+confetti = false
 pomodoro = false
 work_seconds = 1500
 rest_seconds = 300
@@ -41,12 +41,12 @@ color_mode = 0
 [scratch]
 stopwatch = false
 hundredths = true
-seconds = 1
-prep = 3
+seconds = 60
+prep = 5
 size = 0
 theme = 0
 bell = false
-confetti = true
+confetti = false
 pomodoro = false
 work_seconds = 1500
 rest_seconds = 300

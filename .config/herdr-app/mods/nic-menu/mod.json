@@ -1,6 +1,10 @@
 {
   "place": "none",
-  "overlay": { "width": 280, "height": 330 },
+  "overlay": {
+    "width": 228,
+    "height": 400,
+    "frame": "none"
+  },
   "cloned_from": {
     "name": "menu",
     "version": "0.1.12"

@@ -1,8 +1,8 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { home } from "herdr";
+import { home, hc, terminals } from "herdr";
 import { AutoTitles } from "./auto-title.js";
-import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
+import { spaces, panes, run, openOverlay, theme, window, shared, setShared, layout, settings } from "herdr";
 import { TabDrag } from "./drag-ui.js";
 import { panelChoices } from "./panel-choices.js";
 
@@ -17,7 +17,8 @@ function find(node, id) {
 
 export default class Tabs extends View {
   init(_props, cx) {
-    this.autoTitles = new AutoTitles(localStorage, (id, name) => run("tab.rename", { id, name }), home());
+    this.autoTitles = new AutoTitles(localStorage, (id, name) => run("tab.rename", { id, name }), home(),
+      (terminal, name) => hc(["label", terminal, `nic.title=${name}`]));
     this.drag = new TabDrag(cx);
     this.panels = JSON.parse(localStorage.getItem("panels") ?? "{}");
   }
@@ -53,7 +54,8 @@ export default class Tabs extends View {
   }
 
   render() {
-    this.autoTitles.sync(spaces(), panes());
+    this.autoTitles.sync(spaces(), panes(),
+      Object.fromEntries(terminals().map(t => [t.address, t.labels?.["nic.title"]]).filter(([, n]) => n)));
     const t = theme();
     const space = spaces().find(p => p.active);
     const shown = space?.tabs ?? [];
@@ -62,11 +64,11 @@ export default class Tabs extends View {
       .on_mouse_down("left", stop).on_mouse_up("left", stop).on_click(action).child(label);
     const item = c => {
       const program = panes().find(p => p.tab === c.id && p.program?.agent)?.program ?? panes().find(p => p.tab === c.id)?.program;
-      const name = /^tb\d+$/.test(c.name) ? program?.name ?? "Terminal" : c.name;
+      const name = /^tb\d+$/.test(c.name) ? program?.name ?? "Terminal" : /^\d+$/.test(c.name) ? `Tab ${c.name}` : c.name;
       const row = h_flex().id(`tab-${c.id}`).h(29).px(10).gap(7).rounded(7).items_center().flex_none().text_size(12.8)
         .border(1).border_color(c.active ? t.border : t.chrome).bg(c.active ? t.raised : t.chrome).text_color(c.active ? t.foreground : t.muted)
         .hover(s => s.bg(t.hover))
-        .on_mouse_down("right", () => openOverlay({ mod: "nic-menu", kind: "popup", width: 280, height: 330, props: { tab: "tab", target: { id: c.id, space: space.id } } }))
+        .on_mouse_down("right", () => openOverlay({ mod: "nic-menu", kind: "popup", frame: "none", width: 228, height: 400, props: { frameless: true, tab: "tab", target: { id: c.id, space: space.id } } }))
         .when(Boolean(program?.icon), el => el.child(program.tint ? svg(program.icon).size(14).text_color(t.muted) : image(program.icon).size(14)))
         .child(div().max_w(320).truncate().child(c.zoomed ? `${name} Z` : name))
         .when(c.status === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
@@ -80,6 +82,14 @@ export default class Tabs extends View {
     const lightsPadding = w?.platform === "macos" && w.titlebar === "none" && !w.fullscreen && root?.traffic_lights
       ? Math.max(10, (root.traffic_lights[0] + 64) / settings().zoom - (sidebar?.hidden ? 0 : sidebar?.size?.px ?? 0))
       : 10;
+    // Where the traffic lights take the rail's top row (macOS, not full screen),
+    // the sidebar toggle sits here, just past them; otherwise nic-chrome has it.
+    const railToggle = w?.platform === "macos" && w.titlebar === "none" && !w.fullscreen
+      && sidebar && !sidebar.hidden && (sidebar.size?.px ?? Infinity) < 160;
+    const expandSidebar = () => {
+      setShared("sidebar.collapsed", false);
+      run("layout.resize", { id: "sidebar", px: shared("sidebar.width") ?? 268 });
+    };
     const panel = find(root, "panel"), body = find(root, "panel-body");
     const enabled = panelChoices(root, shared("workspace.panels"));
     this.syncPanel(space, panel, body, enabled);
@@ -95,6 +105,7 @@ export default class Tabs extends View {
     };
     return this.drag.root(h_flex().id("tabs-root").size_full().min_w(0).px(10).pl(lightsPadding).gap(3).items_center().bg(t.chrome).border_b(1).border_color(t.border)
       .on_scroll_wheel(e => { if (!this.drag.state() && Math.abs(e.delta.y) >= 1) run(e.delta.y > 0 ? "tab.prev" : "tab.next"); })
+      .when(railToggle, el => el.child(button("sidebar-toggle", svg("mods/workspace-chrome/sidebar.svg").size(15), expandSidebar).tooltip("Expand sidebar")))
       .child(h_flex().id("tab-scroll").flex_1().min_w(0).h_full().items_center().gap(3)
         .when(this.drag.state()?.active, el => el.overflow_x_scroll())
         .when(!this.drag.state()?.active, el => el.overflow_x_scrollbar()).children(shown.map(item)))
