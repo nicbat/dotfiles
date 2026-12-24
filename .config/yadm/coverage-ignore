@@ -178,6 +178,3 @@
 # Old Noctalia v4 runtime, and a screenshot script niri no longer uses.
 .local/bin/noctalia-qs
 .config/niri/scripts/screenshot-region.sh
-
-# TODO: .claude/agents/vault-retrieval.md needs updating before it is saved.
-# Left out of the patterns on purpose, so pantry check keeps listing it.
