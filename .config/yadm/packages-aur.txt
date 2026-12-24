@@ -16,7 +16,6 @@ signal-styler
 spicetify-cli
 spotify
 supabase
-swaylock-effects
 todoist-appimage
 vercel
 vial-appimage

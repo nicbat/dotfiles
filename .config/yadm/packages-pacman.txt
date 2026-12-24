@@ -75,8 +75,6 @@ slurp
 starship
 steam
 sudo
-swaybg
-swayidle
 tailscale
 thermald
 tmux
