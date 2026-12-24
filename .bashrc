@@ -39,31 +39,12 @@ alias tree='tree --dirsfirst -F'
 # some folder aliases
 # alias uw='cd ~/Projects/uwcs'
 
-[ -f /opt/miniconda3/etc/profile.d/conda.sh ] && source /opt/miniconda3/etc/profile.d/conda.sh
-
 source /etc/profile
-
-# NOTE: /etc/profile (sourced above) already loads /etc/profile.d/*.sh itself
-# and then does `unset -f append_path`. A second loop here re-ran those scripts
-# after the helper was gone, which is where the "append_path: command not found"
-# errors came from. Removed - `source /etc/profile` covers it.
 
 export CRYPTOGRAPHY_OPENSSL_NO_LEGACY=1
 
-function conda() {
-  unset -f conda
-  # <<< start else branch contents >>>
-  if [ -f "/opt/miniconda3/etc/profile.d/conda.sh" ]; then
-    . "/opt/miniconda3/etc/profile.d/conda.sh"
-  else
-    export PATH="/opt/miniconda3/bin:$PATH"
-  fi
-  # <<< end else branch contents >>>
-  conda "$@"
-}
-
-# Created by `pipx` on 2024-03-16 14:03:36
-export PATH="$PATH:/home/nicbat/.local/bin"
+# personal scripts (only added once, so nested shells don't repeat it)
+[[ ":$PATH:" == *":$HOME/.local/bin:"* ]] || export PATH="$PATH:$HOME/.local/bin"
 
 # set EDITOR to nvim
 export EDITOR=/usr/bin/nvim
@@ -102,6 +83,12 @@ codex() {
     command codex "$@"
   fi
 }
+
+# Herdr reports itself as Ghostty but can't draw Kitty graphics, so Claude's
+# inline image previews show up as tofu boxes there. Turn them off in herdr only.
+if [[ -n ${HC_TERMINAL_SOCKET:-} ]]; then
+  export CLAUDE_CODE_IMAGE_THUMBNAILS=0
+fi
 
 # make sure this is at the very end of the file
 eval "$(starship init bash)"
